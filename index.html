@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>WWE Fighting Game</title>
+  <style>
+    body { margin:0; background:#111; color:white; text-align:center; overflow:hidden; }
+    canvas { display:block; margin:auto; background:#222; }
+    #ui { position:fixed; top:0; width:100%; background:#333; padding:10px; }
+    button { padding:8px; margin:5px; }
+  </style>
+</head>
+<body>
+
+<div id="ui">
+  💰 Coins: <span id="coins">500</span>
+  <button onclick="startGame()">▶ Start Match</button>
+</div>
+
+<canvas id="game"></canvas>
+
+<script>
+let canvas = document.getElementById("game");
+let ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// 💰 START COINS
+let coins = 500;
+document.getElementById("coins").innerText = coins;
+
+// GAME STATE
+let gameStarted = false;
+
+// PLAYERS
+let p1 = {x:100,y:300,w:50,h:70,vy:0,color:"red",hp:100};
+let p2 = {x:400,y:300,w:50,h:70,vy:0,color:"blue",hp:100};
+
+let keys = {};
+
+document.addEventListener("keydown", e=>keys[e.key]=true);
+document.addEventListener("keyup", e=>keys[e.key]=false);
+
+// START GAME
+function startGame(){
+  gameStarted = true;
+  alert("Match Started!");
+}
+
+// HIT CHECK
+function hit(a,b){
+  return a.x < b.x+b.w &&
+         a.x+a.w > b.x &&
+         a.y < b.y+b.h &&
+         a.y+a.h > b.y;
+}
+
+// ATTACK
+function attack(){
+  if(hit(p1,p2)){
+    p2.hp -= 5;
+  }
+  if(hit(p2,p1)){
+    p1.hp -= 5;
+  }
+}
+
+// GAME LOOP
+function update(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  if(!gameStarted){
+    ctx.fillStyle="white";
+    ctx.fillText("Press START to begin fight",200,200);
+    requestAnimationFrame(update);
+    return;
+  }
+
+  // CONTROLS P1
+  if(keys["a"]) p1.x -= 5;
+  if(keys["d"]) p1.x += 5;
+  if(keys["w"]) p1.y -= 5;
+  if(keys["s"]) attack();
+
+  // CONTROLS P2
+  if(keys["ArrowLeft"]) p2.x -= 5;
+  if(keys["ArrowRight"]) p2.x += 5;
+  if(keys["ArrowUp"]) p2.y -= 5;
+  if(keys["ArrowDown"]) attack();
+
+  // DRAW P1
+  ctx.fillStyle = p1.color;
+  ctx.fillRect(p1.x,p1.y,p1.w,p1.h);
+
+  // DRAW P2
+  ctx.fillStyle = p2.color;
+  ctx.fillRect(p2.x,p2.y,p2.w,p2.h);
+
+  // HP DISPLAY
+  ctx.fillStyle="white";
+  ctx.fillText("P1 HP: "+p1.hp,20,30);
+  ctx.fillText("P2 HP: "+p2.hp,20,50);
+
+  requestAnimationFrame(update);
+}
+
+update();
+</script>
+
+</body>
+</html>
